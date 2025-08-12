@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Produtos - Lanchonete Deysy{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-box me-2"></i>Gerenciamento de Produtos
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        <a href="{{ url_for("novo_produto") }}" class="btn btn-primary me-2">
+                            <i class="fas fa-plus me-2"></i>Novo Produto
+                        </a>
+                        <a href="{{ url_for("upload_produtos") }}" class="btn btn-success">
+                            <i class="fas fa-upload me-2"></i>Upload Excel
+                        </a>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <div class="stats-card d-inline-block">
+                            <div class="d-flex align-items-center">
+                                <div class="stats-icon me-3">
+                                    <i class="fas fa-box"></i>
+                                </div>
+                                <div>
+                                    <h5 class="mb-0">{{ produtos|length }}</h5>
+                                    <small>Produtos Cadastrados</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {% if produtos %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th><i class="fas fa-box me-2"></i>Produto</th>
+                                <th><i class="fas fa-dollar-sign me-2"></i>Preço</th>
+                                <th><i class="fas fa-warehouse me-2"></i>Estoque</th>
+                                <th><i class="fas fa-calendar me-2"></i>Cadastrado em</th>
+                                <th><i class="fas fa-cogs me-2"></i>Status</th>
+                                <th><i class="fas fa-tools me-2"></i>Ações</th> {# Nova coluna para ações #}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in produtos %}
+                            <tr>
+                                <td>
+                                    <strong>{{ p.nome }}</strong>
+                                </td>
+                                <td>
+                                    <span class="badge bg-success">R$ {{ "%.2f"|format(p.preco) }}</span>
+                                </td>
+                                <td>
+                                    {% if p.estoque > 0 %}
+                                        <span class="badge bg-primary">{{ p.estoque }} unidades</span>
+                                    {% else %}
+                                        <span class="badge bg-danger">Sem estoque</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small class="text-muted">
+                                        <i class="fas fa-calendar me-1"></i>
+                                        {{ p.criado_em.strftime("%d/%m/%Y") if p.criado_em else "N/A" }}
+                                    </small>
+                                </td>
+                                <td>
+                                    {% if p.estoque > 10 %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check me-1"></i>Disponível
+                                        </span>
+                                    {% elif p.estoque > 0 %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-exclamation-triangle me-1"></i>Baixo estoque
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-danger">
+                                            <i class="fas fa-times me-1"></i>Indisponível
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for("editar_produto", id=p.id) }}" class="btn btn-sm btn-info me-1" title="Editar Produto">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form action="{{ url_for("excluir_produto", id=p.id) }}" method="POST" style="display:inline;" onsubmit="return confirm("Tem certeza que deseja excluir este produto?");">
+                                        <button type="submit" class="btn btn-sm btn-danger" title="Excluir Produto">
+                                            <i class="fas fa-trash-alt"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-box fa-4x text-muted mb-3"></i>
+                    <h5 class="text-muted">Nenhum produto cadastrado</h5>
+                    <p class="text-muted">Comece cadastrando seus produtos!</p>
+                    <div class="d-flex justify-content-center gap-2">
+                        <a href="{{ url_for("novo_produto") }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>Cadastrar Produto
+                        </a>
+                        <a href="{{ url_for("upload_produtos") }}" class="btn btn-success">
+                            <i class="fas fa-upload me-2"></i>Upload Excel
+                        </a>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+
+

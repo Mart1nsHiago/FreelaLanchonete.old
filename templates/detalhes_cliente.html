@@ -1,0 +1,220 @@
+{% extends "base.html" %}
+
+{% block title %}{{ cliente.nome }} - Sistema de Fiado{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Informações do Cliente -->
+    <div class="col-md-4 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-user me-2"></i>Informações do Cliente
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong><i class="fas fa-user me-2"></i>Nome:</strong><br>
+                    <span class="text-muted">{{ cliente.nome }}</span>
+                </div>
+                <div class="mb-3">
+                    <strong><i class="fas fa-id-card me-2"></i>CPF:</strong><br>
+                    <code>{{ cliente.cpf }}</code>
+                </div>
+                <div class="mb-3">
+                    <strong><i class="fas fa-phone me-2"></i>Telefone:</strong><br>
+                    <span class="text-muted">{{ cliente.telefone }}</span>
+                </div>
+                {% if cliente.endereco %}
+                <div class="mb-3">
+                    <strong><i class="fas fa-map-marker-alt me-2"></i>Endereço:</strong><br>
+                    <span class="text-muted">{{ cliente.endereco }}</span>
+                </div>
+                {% endif %}
+                <div class="mb-3">
+                    <strong><i class="fas fa-calendar me-2"></i>Cliente desde:</strong><br>
+                    <span class="text-muted">{{ cliente.criado_em.strftime('%d/%m/%Y') if cliente.criado_em else 'N/A' }}</span>
+                </div>
+                
+                {% if total_pendente > 0 %}
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Total Pendente:</strong><br>
+                    <h4 class="mb-0">R$ {{ "%.2f"|format(total_pendente) }}</h4>
+                </div>
+                <a href="{{ url_for('cobrar_cliente', id=cliente.id) }}" class="btn btn-success w-100">
+                    <i class="fab fa-whatsapp me-2"></i>Cobrar via WhatsApp
+                </a>
+                {% else %}
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <strong>Cliente em dia!</strong><br>
+                    Não há pendências.
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Vendas Pendentes -->
+    <div class="col-md-8 mb-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-shopping-cart me-2"></i>Vendas Pendentes
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if vendas_pendentes %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Produto</th>
+                                <th>Quantidade</th>
+                                <th>Valor</th>
+                                <th>Data</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for v in vendas_pendentes %}
+                            <tr>
+                                <td><strong>{{ v.produto }}</strong></td>
+                                <td>
+                                    <span class="badge bg-primary">{{ v.quantidade }}x</span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-success">R$ {{ "%.2f"|format(v.valor_total) }}</span>
+                                </td>
+                                <td>
+                                    <small class="text-muted">
+                                        {{ v.data_venda.strftime('%d/%m/%Y %H:%M') if v.data_venda else 'N/A' }}
+                                    </small>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr class="table-warning">
+                                <th colspan="2">Total Pendente:</th>
+                                <th>
+                                    <span class="badge bg-warning text-dark">
+                                        R$ {{ "%.2f"|format(total_pendente) }}
+                                    </span>
+                                </th>
+                                <th></th>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-check-circle fa-3x text-success mb-3"></i>
+                    <h6 class="text-muted">Nenhuma venda pendente</h6>
+                    <p class="text-muted">Todas as vendas foram pagas ou não há vendas registradas.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Histórico de Cobranças -->
+<div class="row">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-history me-2"></i>Histórico de Cobranças
+                </h5>
+            </div>
+            <div class="card-body">
+                {% if cobrancas %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Data da Cobrança</th>
+                                <th>Valor</th>
+                                <th>Status</th>
+                                <th>Pago em</th>
+                                <th>Colaborador</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in cobrancas %}
+                            <tr>
+                                <td>
+                                    <small>{{ c.data_cobranca.strftime('%d/%m/%Y %H:%M') if c.data_cobranca else 'N/A' }}</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-info">R$ {{ "%.2f"|format(c.valor_cobrado) }}</span>
+                                </td>
+                                <td>
+                                    {% if c.status == 'pago' %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check me-1"></i>Pago
+                                        </span>
+                                    {% else %}
+                                        <span class="badge bg-warning">
+                                            <i class="fas fa-clock me-1"></i>Pendente
+                                        </span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if c.pago_em %}
+                                        <small class="text-success">
+                                            {{ c.pago_em.strftime('%d/%m/%Y %H:%M') }}
+                                        </small>
+                                    {% else %}
+                                        <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <small class="text-muted">
+                                        {{ c.usuario_nome or 'N/A' }}
+                                    </small>
+                                </td>
+                                <td>
+                                    {% if c.status == 'pendente' %}
+                                        <a href="{{ url_for('checkout_cobranca', cobranca_id=c.id) }}" 
+                                           class="btn btn-success btn-sm"
+                                           onclick="return confirm('Confirmar pagamento desta cobrança?')">
+                                            <i class="fas fa-check me-1"></i>Marcar como Pago
+                                        </a>
+                                    {% else %}
+                                        <span class="badge bg-success">
+                                            <i class="fas fa-check me-1"></i>Pago
+                                        </span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-history fa-3x text-muted mb-3"></i>
+                    <h6 class="text-muted">Nenhuma cobrança registrada</h6>
+                    <p class="text-muted">Quando você fizer cobranças, elas aparecerão aqui.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left me-2"></i>Voltar para Lista de Clientes
+        </a>
+        <a href="{{ url_for('nova_venda') }}?cliente_id={{ cliente.id }}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>Nova Venda
+        </a>
+    </div>
+</div>
+{% endblock %}
+

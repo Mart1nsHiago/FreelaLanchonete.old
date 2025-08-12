@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Upload de Produtos - Lanchonete Deysy{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-upload me-2"></i>Upload de Produtos via Excel
+                </h4>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Instruções:</strong>
+                    <ul class="mb-0 mt-2">
+                        <li>O arquivo deve estar no formato Excel (.xlsx ou .xls)</li>
+                        <li>A planilha deve conter as colunas: <code>nome</code>, <code>preco</code>, <code>estoque</code></li>
+                        <li>Certifique-se de que os preços sejam números válidos</li>
+                        <li>O estoque deve ser um número inteiro</li>
+                    </ul>
+                </div>
+                
+                <form method="post" enctype="multipart/form-data" id="uploadForm">
+                    <div class="mb-4">
+                        <label for="file" class="form-label">
+                            <i class="fas fa-file-excel me-2"></i>Selecionar Arquivo Excel
+                        </label>
+                        <input type="file" class="form-control" id="file" name="file" 
+                               accept=".xlsx,.xls" required>
+                        <div class="form-text">
+                            Formatos aceitos: .xlsx, .xls (máximo 10MB)
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between">
+                                <a href="{{ url_for('listar_produtos') }}" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i>Voltar
+                                </a>
+                                <button type="submit" class="btn btn-success" id="uploadBtn">
+                                    <i class="fas fa-upload me-2"></i>Fazer Upload
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                
+                <hr class="my-4">
+                
+                <div class="card bg-light">
+                    <div class="card-header">
+                        <h6 class="mb-0">
+                            <i class="fas fa-table me-2"></i>Exemplo de Planilha
+                        </h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-bordered">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>nome</th>
+                                        <th>preco</th>
+                                        <th>estoque</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Coca-Cola 350ml</td>
+                                        <td>3.50</td>
+                                        <td>50</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Pão de Açúcar</td>
+                                        <td>0.75</td>
+                                        <td>100</td>
+                                    </tr>
+                                    <tr>
+                                        <td>Leite Integral 1L</td>
+                                        <td>4.20</td>
+                                        <td>25</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <small class="text-muted">
+                            <i class="fas fa-download me-1"></i>
+                            <a href="#" onclick="downloadTemplate()" class="text-decoration-none">
+                                Baixar modelo de planilha
+                            </a>
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('uploadForm');
+    const fileInput = document.getElementById('file');
+    const uploadBtn = document.getElementById('uploadBtn');
+    
+    form.addEventListener('submit', function(e) {
+        if (!fileInput.files.length) {
+            e.preventDefault();
+            alert('Por favor, selecione um arquivo.');
+            return false;
+        }
+        
+        const file = fileInput.files[0];
+        const maxSize = 10 * 1024 * 1024; // 10MB
+        
+        if (file.size > maxSize) {
+            e.preventDefault();
+            alert('Arquivo muito grande. Máximo permitido: 10MB');
+            return false;
+        }
+        
+        // Mostrar loading
+        uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Processando...';
+        uploadBtn.disabled = true;
+    });
+});
+
+function downloadTemplate() {
+    // Criar dados do template
+    const data = [
+        ['nome', 'preco', 'estoque'],
+        ['Coca-Cola 350ml', 3.50, 50],
+        ['Pão de Açúcar', 0.75, 100],
+        ['Leite Integral 1L', 4.20, 25]
+    ];
+    
+    // Converter para CSV
+    const csvContent = data.map(row => row.join(',')).join('\n');
+    
+    // Criar e baixar arquivo
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'template_produtos.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+}
+</script>
+{% endblock %}
+

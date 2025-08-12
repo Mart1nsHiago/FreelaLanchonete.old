@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Novo Cliente - Lanchonete Deysy{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">
+                    <i class="fas fa-user-plus me-2"></i>Cadastrar Novo Cliente
+                </h4>
+            </div>
+            <div class="card-body">
+                <form method="post" id="clienteForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="nome" class="form-label">
+                                <i class="fas fa-user me-2"></i>Nome Completo *
+                            </label>
+                            <input type="text" class="form-control" id="nome" name="nome" required 
+                                   placeholder="Digite o nome completo">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="cpf" class="form-label">
+                                <i class="fas fa-id-card me-2"></i>CPF *
+                            </label>
+                            <input type="text" class="form-control" id="cpf" name="cpf" required 
+                                   placeholder="000.000.000-00" maxlength="14">
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="telefone" class="form-label">
+                                <i class="fas fa-phone me-2"></i>Telefone *
+                            </label>
+                            <input type="text" class="form-control" id="telefone" name="telefone" required 
+                                   placeholder="(00) 00000-0000">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="Cliente" class="form-label">
+                                <i class="fas fa-map-marker-alt me-2"></i>Endereco
+                            </label>
+                            <input type="text" class="form-control" id="Cliente" name="endereco" 
+                                   placeholder="Rua, número, bairro">
+                        </div>
+                    </div>
+                    
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="d-flex justify-content-between">
+                                <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i>Cancelar
+                                </a>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-save me-2"></i>Salvar Cliente
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Máscara para CPF
+    const cpfInput = document.getElementById('cpf');
+    cpfInput.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        value = value.replace(/(\d{3})(\d)/, '$1.$2');
+        value = value.replace(/(\d{3})(\d)/, '$1.$2');
+        value = value.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+        e.target.value = value;
+    });
+    
+    // Máscara para telefone
+    const telefoneInput = document.getElementById('telefone');
+    telefoneInput.addEventListener('input', function(e) {
+        let value = e.target.value.replace(/\D/g, '');
+        if (value.length <= 10) {
+            value = value.replace(/(\d{2})(\d)/, '($1) $2');
+            value = value.replace(/(\d{4})(\d)/, '$1-$2');
+        } else {
+            value = value.replace(/(\d{2})(\d)/, '($1) $2');
+            value = value.replace(/(\d{5})(\d)/, '$1-$2');
+        }
+        e.target.value = value;
+    });
+    
+    // Validação do formulário
+    document.getElementById('clienteForm').addEventListener('submit', function(e) {
+        const cpf = cpfInput.value.replace(/\D/g, '');
+        if (cpf.length !== 11) {
+            e.preventDefault();
+            alert('CPF deve conter 11 dígitos');
+            cpfInput.focus();
+            return false;
+        }
+        
+        const telefone = telefoneInput.value.replace(/\D/g, '');
+        if (telefone.length < 10) {
+            e.preventDefault();
+            alert('Telefone deve conter pelo menos 10 dígitos');
+            telefoneInput.focus();
+            return false;
+        }
+    });
+});
+</script>
+{% endblock %}
+
